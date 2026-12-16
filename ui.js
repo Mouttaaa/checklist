@@ -365,7 +365,21 @@
     }
   };
 
-  addEventListener('hashchange', () => { render(); scrollTo(0, 0); $('main').focus({ preventScroll: true }); });
+  // Caixa de anotação sem nada escrito fecha ao clicar fora do item dela.
+  // Depois do clique, para a lista não se mexer embaixo do mouse.
+  const fecharVazias = (e) => {
+    const li = e.target.closest('li');
+    const clicado = li && li.querySelector('[id$="-anotar"]');
+    for (const t of $('main').querySelectorAll('li textarea')) {
+      const key = t.id.replace(/-nota$/, '');
+      if (t.value.trim() || t === document.activeElement || (clicado && clicado.id === `${key}-anotar`)) continue;
+      anotando.delete(key);
+      t.remove();
+    }
+  };
+  addEventListener('click', fecharVazias);
+
+  addEventListener('hashchange', () => { anotando.clear(); render(); scrollTo(0, 0); $('main').focus({ preventScroll: true }); });
   // Outra aba gravou: relê, para não apagar o que ela fez.
   addEventListener('storage', (e) => { if (e.key === CHAVE) { carregar(); if (!['novo', 'editar'].includes(rota())) render(); } });
 
