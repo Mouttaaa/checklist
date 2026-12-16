@@ -71,7 +71,7 @@
 
   function dica(p, s, item) {
     const n = item.key.split('.').pop();
-    if (n === 'c1') return s.pav && `Pavimento: ${s.pav}`;
+    if (n === 'c1') return s.pav && `Pavimento: ${s.pav} (Nível ${s.nivel || 'XXX'})`;
     if (n === 'c5') return p.endereco && `Endereço: ${p.endereco}`;
     if (n === 'c6') return p.cliente && `Cliente: ${p.cliente}`;
     if (n === 'c7') return p.desenhista && `Desenhista: ${p.desenhista}`;
@@ -238,9 +238,10 @@
   function telaForm(p) {
     const campo = (nome, rotulo, extra) => h('label', { class: 'campo' }, rotulo, h('input', { name: nome, value: p ? p[nome] : '', autocomplete: 'off', ...extra }));
     const pavs = h('div', { class: 'campo' });
-    const addPav = (nome, id, sistema) => {
+    const addPav = (nome, id, sistema, nivel) => {
       const row = h('div', { class: 'linha' },
         h('input', { name: 'pav', value: nome, 'data-id': id, 'aria-label': 'Nome do pavimento', autocomplete: 'off' }),
+        h('input', { name: 'nivel', value: nivel || '', placeholder: 'Nível', 'aria-label': 'Nível do pavimento', autocomplete: 'off' }),
         h('select', { name: 'sistema', 'aria-label': 'Sistema do pavimento' },
           h('option', { value: 'concreto' }, 'Concreto armado'),
           h('option', { value: 'alvenaria', selected: sistema === 'alvenaria' }, 'Alvenaria estrutural')),
@@ -248,14 +249,14 @@
       pavs.append(row);
       return row;
     };
-    (p ? p.pavimentos : [{ nome: 'Térreo' }, { nome: '1º Pavimento' }]).forEach((v) => addPav(v.nome, v.id || '', v.sistema));
+    (p ? p.pavimentos : [{ nome: 'Térreo' }, { nome: '1º Pavimento' }]).forEach((v) => addPav(v.nome, v.id || '', v.sistema, v.nivel));
 
     const marcadas = p ? p.categorias : C.CATEGORIAS.filter((c) => !c.opcional && c.id !== 'piscinas').map((c) => c.id);
 
     function enviar(e) {
       e.preventDefault();
       const f = e.target;
-      const linhas = [...pavs.querySelectorAll('input')].filter((i) => i.value.trim());
+      const linhas = [...pavs.querySelectorAll('input[name="pav"]')].filter((i) => i.value.trim());
       const d = {
         nome: f.elements.nome.value.trim(), cliente: f.elements.cliente.value.trim(), endereco: f.elements.endereco.value.trim(),
         desenhista: f.elements.desenhista.value.trim(),
@@ -263,15 +264,16 @@
       };
       if (!d.nome) return f.elements.nome.focus();
       const sistemas = linhas.map((i) => i.parentElement.querySelector('select').value);
+      const niveis = linhas.map((i) => i.parentElement.querySelector('[name="nivel"]').value);
       if (p) {
         const ficam = new Set(linhas.map((i) => i.dataset.id));
         const saem = p.pavimentos.filter((v) => !ficam.has(v.id) && Object.keys(p.marcas).some((k) => k.startsWith(v.id + '.')));
         if (saem.length && !confirm(`Remover ${saem.map((v) => v.nome).join(', ')} apaga o que foi marcado nesse(s) pavimento(s). Continuar?`)) return;
-        if (!C.editProject(dados, p.id, d, linhas.map((i) => i.value.trim()), linhas.map((i) => i.dataset.id || null), sistemas)) {
+        if (!C.editProject(dados, p.id, d, linhas.map((i) => i.value.trim()), linhas.map((i) => i.dataset.id || null), sistemas, niveis)) {
           return aviso('Este projeto foi excluído em outra aba. Nada foi gravado.');
         }
       } else {
-        const novo = C.newProject({ ...d, pavimentos: linhas.map((i) => i.value.trim()), sistemas });
+        const novo = C.newProject({ ...d, pavimentos: linhas.map((i) => i.value.trim()), sistemas, niveis });
         dados.projetos.push(novo);
         dados.atual = novo.id;
       }

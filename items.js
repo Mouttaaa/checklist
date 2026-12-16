@@ -2,10 +2,9 @@
 // pode reescrever o texto à vontade, mas não reaproveite nem troque números, senão as marcas salvas se perdem.
 // '!' no fim = costuma ser esquecido (destaque).
 (function () {
-  // c1 a c11: os números já usados continuam com o mesmo sentido (c4 é o fck).
+  // c1 a c11: os números já usados continuam com o mesmo sentido (c4 é o fck; c8, o título, saiu).
   const comum = (extra, notas = 'Inserir Legenda, Critério de Projeto e Notas') => ['Carimbo e notas', [
-    ['c1', 'Conferir PAVIMENTO no carimbo'],
-    ['c8', 'Conferir TÍTULO no carimbo'],
+    ['c1', 'Conferir PAVIMENTO e NÍVEL no carimbo'],
     ['c6', 'Conferir nome do CLIENTE no carimbo'],
     ['c9', 'Conferir REVISÃO no carimbo'],
     ['c10', 'Conferir DATA no carimbo'],
@@ -50,7 +49,7 @@
         [7, 'Trocar o código das lajes para o padrão do escritório (LT, PTM, PTN; com B se bidirecional)'],
         [8, 'Verificar numeração de Pilares, Vigas e Lajes'],
         [9, 'Inserir Tabela fck (sempre + 5 MPa)'],
-        [10, 'Aplicar a sinalização de fck dos pavimentos, em escala menor'],
+        [10, 'Corte esquemático com sinalização de fck utilizado nos pavimentos'],
         [11, 'Conferir perspectiva 3D'],
         [12, 'Inserir implantação do terreno']]],
       comum()] },

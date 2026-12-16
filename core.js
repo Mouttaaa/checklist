@@ -6,21 +6,23 @@
   const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   const txt = (v) => (typeof v === 'string' ? v : '');
 
-  // Só a alvenaria é guardada; pavimento sem `sistema` é concreto armado.
-  const pavimento = (id, nome, sistema) => (sistema === 'alvenaria' ? { id, nome, sistema } : { id, nome });
+  // Só a alvenaria é guardada; pavimento sem `sistema` é concreto armado. Nível vazio não é guardado.
+  const pavimento = (id, nome, sistema, nivel) => ({
+    id, nome, ...(sistema === 'alvenaria' && { sistema }), ...(txt(nivel).trim() && { nivel: nivel.trim() }),
+  });
 
   function newProject(d) {
     return {
       id: newId(), nome: txt(d.nome), cliente: txt(d.cliente), endereco: txt(d.endereco),
       desenhista: txt(d.desenhista),
-      pavimentos: (d.pavimentos || []).map((nome, i) => pavimento(newId(), nome, (d.sistemas || [])[i])),
+      pavimentos: (d.pavimentos || []).map((nome, i) => pavimento(newId(), nome, (d.sistemas || [])[i], (d.niveis || [])[i])),
       categorias: [...(d.categorias || [])], marcas: {}, mexido: Date.now(),
     };
   }
 
   // ids[i] é o id do pavimento que ficou na posição i, ou null se for novo.
-  function setFloors(p, nomes, ids, sistemas = []) {
-    p.pavimentos = nomes.map((nome, i) => pavimento(ids[i] || newId(), nome, sistemas[i]));
+  function setFloors(p, nomes, ids, sistemas = [], niveis = []) {
+    p.pavimentos = nomes.map((nome, i) => pavimento(ids[i] || newId(), nome, sistemas[i], niveis[i]));
     const ficam = new Set(p.pavimentos.map((v) => v.id + '.'));
     for (const k of Object.keys(p.marcas)) {
       const pav = k.slice(0, k.indexOf('.') + 1);
@@ -29,11 +31,11 @@
   }
 
   // Procura pelo id: a lista pode ter sido relida depois que o formulário abriu.
-  function editProject(dados, id, d, nomes, ids, sistemas) {
+  function editProject(dados, id, d, nomes, ids, sistemas, niveis) {
     const p = dados.projetos.find((x) => x.id === id);
     if (!p) return false;
     Object.assign(p, d);
-    setFloors(p, nomes, ids, sistemas);
+    setFloors(p, nomes, ids, sistemas, niveis);
     p.mexido = Date.now();
     return true;
   }
@@ -47,7 +49,7 @@
 
   function sheet(pav, c) {
     return {
-      id: `${pav.id}.${c.id}`, pavId: pav.id, pav: pav.nome, cat: c.id, titulo: c.nome,
+      id: `${pav.id}.${c.id}`, pavId: pav.id, pav: pav.nome, nivel: pav.nivel || '', cat: c.id, titulo: c.nome,
       grupos: ((pav.sistema === 'alvenaria' && c.gruposAlv) || c.grupos).map(([titulo, list]) => ({
         titulo,
         items: list.map(([n, t]) => ({
@@ -141,7 +143,7 @@
     if (!ok) throw new Error('não é um arquivo de checklist');
     const p = newProject({ ...d, pavimentos: [], categorias: CATEGORIAS.map((c) => c.id).filter((c) => d.categorias.includes(c)) });
     p.id = d.id;
-    p.pavimentos = d.pavimentos.map((v) => pavimento(v.id, v.nome, v.sistema));
+    p.pavimentos = d.pavimentos.map((v) => pavimento(v.id, v.nome, v.sistema, v.nivel));
     for (const [key, m] of Object.entries(d.marcas)) {
       if (!m || key === '__proto__') continue;
       mark(p, key, m.status);

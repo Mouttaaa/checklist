@@ -75,6 +75,7 @@ label.campo { display: grid; gap: var(--space-2xs); }
 .campo { display: grid; gap: var(--space-xs); }
 fieldset { border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-card); display: grid; gap: var(--space-xs); margin: 0; padding: var(--space-sm) var(--space-md); min-width: 0; }
 .linha { display: flex; gap: var(--space-xs); }
+.linha input[name="nivel"] { width: 6rem; flex: none; }
 .check { display: flex; gap: var(--space-xs); align-items: center; min-height: 28px; }
 .botoes { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
 
