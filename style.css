@@ -12,7 +12,7 @@ button, select, input, textarea { min-height: 36px; border-radius: var(--radius-
 button { cursor: pointer; white-space: nowrap; }
 button:hover { background: var(--color-paper-3); }
 button:active { transform: translateY(1px); }
-.primario, .primario:hover { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
+.primario, .primario:hover, .acoes button.primario { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
 .perigo { color: var(--color-bad); }
 input, textarea { width: 100%; }
 input[type="checkbox"] { width: 18px; height: 18px; min-height: 0; margin: 0; accent-color: var(--color-accent); flex: none; cursor: pointer; }

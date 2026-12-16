@@ -313,6 +313,17 @@
   // Outra aba gravou: relê, para não apagar o que ela fez.
   addEventListener('storage', (e) => { if (e.key === CHAVE) { carregar(); if (!['novo', 'editar'].includes(rota())) render(); } });
 
+  // O Edge e o Chrome nem sempre mostram o ícone de instalar, por isso o botão na página.
+  let convite = null;
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); convite = e; });
+  addEventListener('appinstalled', () => { $('instalar').hidden = true; });
+  $('instalar').hidden = location.protocol === 'file:' || matchMedia('(display-mode: standalone)').matches;
+  $('instalar').onclick = () => {
+    if (!convite) return alert('O navegador não abriu a instalação sozinho. Se o app já está instalado, procure "Checklist" no menu Iniciar.\n\nNo Edge: menu "..." > Aplicativos > Instalar este site como um aplicativo.\nNo Chrome: menu "⋮" > Transmitir, salvar e compartilhar > Instalar página como app.\nO Opera não instala.');
+    convite.prompt();
+    convite = null; // cada convite só vale uma vez
+  };
+
   carregar();
   render();
   // só existe no site publicado; aberto direto do disco não há o que instalar
