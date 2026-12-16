@@ -116,10 +116,11 @@
     const n = C.count(p, lista);
     const soNa = n.na === n.total;
     const pisos = sheets.filter((x) => x.cat === s.cat && x.pavId);
+    const alv = new Set(p.pavimentos.filter((v) => v.sistema === 'alvenaria').map((v) => v.id));
     return [
       h('h1', { class: 'visually-hidden' }, s.pav ? `${s.titulo}, ${s.pav}` : s.titulo),
       h('div', { class: 'barra' },
-        h('div', { class: 'pisos' }, pisos.map((x) => h('a', { href: '#' + x.id, 'aria-current': x.id === s.id && 'page' }, x.pav, ' ', resumo(p, C.items(x))))),
+        h('div', { class: 'pisos' }, pisos.map((x) => h('a', { href: '#' + x.id, 'aria-current': x.id === s.id && 'page' }, x.pav, alv.has(x.pavId) && ' (alvenaria)', ' ', resumo(p, C.items(x))))),
         lista.length > 0 && h('button', { type: 'button', class: 'acao', id: 'na-tudo', onclick: () => {
           for (const i of lista) {
             if (soNa) C.mark(p, i.key, '');
@@ -202,14 +203,17 @@
   function telaForm(p) {
     const campo = (nome, rotulo, extra) => h('label', { class: 'campo' }, rotulo, h('input', { name: nome, value: p ? p[nome] : '', autocomplete: 'off', ...extra }));
     const pavs = h('div', { class: 'campo' });
-    const addPav = (nome, id) => {
+    const addPav = (nome, id, sistema) => {
       const row = h('div', { class: 'linha' },
         h('input', { name: 'pav', value: nome, 'data-id': id, 'aria-label': 'Nome do pavimento', autocomplete: 'off' }),
+        h('select', { name: 'sistema', 'aria-label': 'Sistema do pavimento' },
+          h('option', { value: 'concreto' }, 'Concreto armado'),
+          h('option', { value: 'alvenaria', selected: sistema === 'alvenaria' }, 'Alvenaria estrutural')),
         h('button', { type: 'button', onclick: () => row.remove() }, 'Remover'));
       pavs.append(row);
       return row;
     };
-    (p ? p.pavimentos : [{ nome: 'Térreo' }, { nome: '1º Pavimento' }]).forEach((v) => addPav(v.nome, v.id || ''));
+    (p ? p.pavimentos : [{ nome: 'Térreo' }, { nome: '1º Pavimento' }]).forEach((v) => addPav(v.nome, v.id || '', v.sistema));
 
     const marcadas = p ? p.categorias : C.CATEGORIAS.filter((c) => !c.opcional && c.id !== 'piscinas').map((c) => c.id);
 
@@ -223,15 +227,16 @@
         categorias: [...f.querySelectorAll('[name="cat"]:checked')].map((i) => i.value),
       };
       if (!d.nome) return f.elements.nome.focus();
+      const sistemas = linhas.map((i) => i.parentElement.querySelector('select').value);
       if (p) {
         const ficam = new Set(linhas.map((i) => i.dataset.id));
         const saem = p.pavimentos.filter((v) => !ficam.has(v.id) && Object.keys(p.marcas).some((k) => k.startsWith(v.id + '.')));
         if (saem.length && !confirm(`Remover ${saem.map((v) => v.nome).join(', ')} apaga o que foi marcado nesse(s) pavimento(s). Continuar?`)) return;
-        if (!C.editProject(dados, p.id, d, linhas.map((i) => i.value.trim()), linhas.map((i) => i.dataset.id || null))) {
+        if (!C.editProject(dados, p.id, d, linhas.map((i) => i.value.trim()), linhas.map((i) => i.dataset.id || null), sistemas)) {
           return aviso('Este projeto foi excluído em outra aba. Nada foi gravado.');
         }
       } else {
-        const novo = C.newProject({ ...d, pavimentos: linhas.map((i) => i.value.trim()) });
+        const novo = C.newProject({ ...d, pavimentos: linhas.map((i) => i.value.trim()), sistemas });
         dados.projetos.push(novo);
         dados.atual = novo.id;
       }
@@ -249,7 +254,7 @@
         h('fieldset', null, h('legend', null, 'Pavimentos'), pavs,
           h('button', { type: 'button', onclick: () => addPav('', '').querySelector('input').focus() }, 'Adicionar pavimento')),
         h('fieldset', null, h('legend', null, 'O que este projeto tem'),
-          C.CATEGORIAS.map((c) => h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'cat', value: c.id, checked: marcadas.includes(c.id) }), c.nome))),
+          C.CATEGORIAS.filter((c) => !c.so).map((c) => h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'cat', value: c.id, checked: marcadas.includes(c.id) }), c.nome))),
         h('div', { class: 'botoes' },
           h('button', { type: 'submit', class: 'primario' }, p ? 'Salvar alterações' : 'Criar checklist'),
           h('button', { type: 'button', onclick: () => ir('') }, 'Cancelar'),

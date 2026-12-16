@@ -61,7 +61,17 @@
         [2, 'Alterar fck no resumo de aço para + 5 MPa do que estiver escrito']]],
       comum([FCK])] },
 
-    { id: 'pilares', nome: 'Pilares', porPav: true, grupos: [
+    { id: 'elevacoes', nome: 'Elevações', porPav: true, so: 'alvenaria', grupos: [
+      ['Elevações', [
+        [1, 'Ordenar elevações em ordem numérica'],
+        [2, 'Retirar o detalhe de "Coxim não detalhado"'],
+        [3, 'Alterar as cores das ferragens para uma cor mais visível (laranja, por exemplo)'],
+        [4, 'Alterar a cor dos enchimentos de graute para verde (o mesmo do limite do terreno)'],
+        [5, 'Alterar as cores das pastilhas para rosa'],
+        [6, 'Nomes das paredes em ordem no conteúdo do carimbo']]],
+      comum()] },
+
+    { id: 'pilares', nome: 'Pilares', porPav: true, semAlv: true, grupos: [
       ['Detalhamento', [
         [1, 'Conferir quantidade de pilares com o pavimento'],
         [2, 'Conferir pavimento dos pilares'],
@@ -161,6 +171,31 @@
         [4, 'Conferir CTB configurado'],
         [5, 'Configurar nomes para emissão dos PDFs (APnomes)']]]] },
   ];
+
+  // Perfil de alvenaria estrutural: o que muda no pavimento. O que não aparece aqui fica igual.
+  const cat = (id) => CATEGORIAS.find((c) => c.id === id);
+  cat('formas').gruposAlv = [
+    ['Planta de alvenaria', [
+        ['a1', 'Conferir fiadas 1, 2 e 9'],
+        ['a2', 'Cotar grautes'],
+        ['a3', 'Conferir cotas externas'],
+        ['a4', 'Verificar textos sobrepostos'],
+        ['a5', 'Verificar sobreposição dos textos de paredes e dos indicadores de enchimento'],
+        ['a6', 'Conferir eixos X e Y de acordo com a fundação'],
+        ['a7', 'Conferir lajes e textos de laje de acordo com o tipo (LT, PTM, PTN)'],
+        ['a8', 'Conferir lajes bidirecionais, se houver'],
+        ['a9', 'Conferir indicadores de vazios (X)'],
+        ['a10', 'Inserir terreno'],
+        ['a11', 'Inserir imagem'],
+        ['a12', 'Inserir corte esquemático'],
+        ['a13', 'Inserir detalhamentos de alvenaria estrutural'],
+        ['a14', 'Alterar MPa nos detalhamentos e tabelas'],
+        ['a15', 'Verificar quais blocos estão na tabela de lista de materiais e na legenda de blocos']]],
+    comum()];
+  cat('lajes').gruposAlv = cat('lajes').grupos.map(([titulo, list]) => [titulo, [
+    ...list.map(([n, t]) => (n === 13 ? [n, 'Conferir detalhes (escoramento, nervura, negativo de continuidade)'] : [n, t])),
+    ...(titulo === 'Detalhamento' ? [['a1', 'Conferir negativos de borda: em alvenaria estrutural não há negativos de borda']] : []),
+  ]]);
 
   if (typeof module !== 'undefined') module.exports = CATEGORIAS;
   else window.CATEGORIAS = CATEGORIAS;
