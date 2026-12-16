@@ -182,6 +182,7 @@
   const api = { CATEGORIAS, newProject, setFloors, editProject, loadData, sheets, items, status, mark, note, count, unmarked, summary, missing, report, pdfName, parseProject, projectList, when };
   // Mostradas no botão da versão. A cada publicação entra uma no começo, em palavras de quem usa.
   api.VERSOES = [
+    ['0.19', '16/12/2026', ['"Salvar arquivo" gera um .checklist, que abre no app instalado com dois cliques. Os .json salvos antes abrem pelo "Abrir arquivo".']],
     ['0.18', '16/12/2026', ['Clicar de novo em Anotar fecha a caixa, se não tiver nada escrito.']],
     ['0.17', '16/12/2026', ['O número da versão aparece no topo; clicando, abre esta lista.']],
     ['0.16', '16/12/2026', ['Caixa de anotação sem nada escrito fecha sozinha.']],

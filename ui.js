@@ -357,14 +357,11 @@
   $('exportar').onclick = () => {
     const p = atual();
     const url = URL.createObjectURL(new Blob([JSON.stringify(p, null, 2)], { type: 'application/json' }));
-    h('a', { href: url, download: `checklist - ${p.nome.replace(/[\\/:*?"<>|]/g, '-')}.json` }).click();
+    h('a', { href: url, download: `checklist - ${p.nome.replace(/[\\/:*?"<>|]/g, '-')}.checklist` }).click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
-  $('arquivo').onchange = async (e) => {
-    const file = e.target.files[0];
-    e.target.value = '';
-    if (!file) return;
+  async function abrir(file) {
     try {
       const p = C.parseProject(await file.text());
       const i = dados.projetos.findIndex((x) => x.id === p.id);
@@ -378,6 +375,11 @@
     } catch (err) {
       aviso(`Não consegui abrir "${file.name}": não é um arquivo de checklist.`);
     }
+  }
+  $('arquivo').onchange = (e) => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (file) abrir(file);
   };
 
   // Caixa de anotação sem nada escrito fecha ao clicar fora do item dela.
@@ -425,4 +427,8 @@
   render();
   // só existe no site publicado; aberto direto do disco não há o que instalar
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js');
+  // Dois cliques num .checklist, com o app instalado (Edge ou Chrome).
+  if (window.launchQueue) launchQueue.setConsumer(async ({ files }) => {
+    for (const f of files || []) await abrir(await f.getFile());
+  });
 })();
