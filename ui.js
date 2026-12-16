@@ -97,6 +97,20 @@
       }, nota));
   }
 
+  // Grupos recolhidos ficam guardados: a tela é redesenhada a cada marcação.
+  let fechados = new Set();
+  try { fechados = new Set(JSON.parse(localStorage.getItem('checklist.fechados'))); } catch (e) { /* começa tudo aberto */ }
+  const recolher = (chave, fechado) => {
+    fechados[fechado ? 'add' : 'delete'](chave);
+    try { localStorage.setItem('checklist.fechados', JSON.stringify([...fechados])); } catch (e) { /* vale só agora */ }
+  };
+  const grupo = (p, s, g) => {
+    const chave = `${s.id}|${g.titulo}`;
+    return h('details', { class: 'grupo', open: !fechados.has(chave), ontoggle: (e) => recolher(chave, !e.target.open) },
+      h('summary', null, h('h2', null, g.titulo), ' ', resumo(p, g.items)),
+      h('ul', null, g.items.map((i) => linha(p, s, i))));
+  };
+
   function telaPrancha(p, s, sheets) {
     const lista = C.items(s);
     const n = C.count(p, lista);
@@ -114,7 +128,7 @@
           salvar(); render();
         } }, soNa ? 'Desfazer "não se aplica"' : 'Nada disso se aplica')),
       !lista.length && h('p', { class: 'vazio' }, 'Ainda sem itens nesta aba. Passe a lista para incluirmos.'),
-      lista.length > 0 && h('div', { class: 'folha' }, s.grupos.map((g) => h('section', null, h('h2', null, g.titulo), h('ul', null, g.items.map((i) => linha(p, s, i)))))),
+      lista.length > 0 && h('div', { class: 'folha' }, s.grupos.map((g) => grupo(p, s, g))),
     ];
   }
 
@@ -312,6 +326,18 @@
   addEventListener('hashchange', () => { render(); scrollTo(0, 0); $('main').focus({ preventScroll: true }); });
   // Outra aba gravou: relê, para não apagar o que ela fez.
   addEventListener('storage', (e) => { if (e.key === CHAVE) { carregar(); if (!['novo', 'editar'].includes(rota())) render(); } });
+
+  // Claro por padrão; a escolha fica neste computador.
+  const tema = (t) => {
+    document.documentElement.dataset.theme = t;
+    $('tema').textContent = t === 'dark' ? 'Tema claro' : 'Tema escuro';
+  };
+  try { tema(localStorage.getItem('checklist.tema') === 'dark' ? 'dark' : 'light'); } catch (e) { tema('light'); }
+  $('tema').onclick = () => {
+    const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    tema(t);
+    try { localStorage.setItem('checklist.tema', t); } catch (e) { /* sem armazenamento: vale só agora */ }
+  };
 
   // O Edge e o Chrome nem sempre mostram o ícone de instalar, por isso o botão na página.
   let convite = null;

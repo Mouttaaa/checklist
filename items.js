@@ -2,13 +2,42 @@
 // pode reescrever o texto à vontade, mas não reaproveite nem troque números, senão as marcas salvas se perdem.
 // '!' no fim = costuma ser esquecido (destaque).
 (function () {
-  const PAV = 'Conferir PAVIMENTO no carimbo', CONT = 'Conferir CONTEÚDO no carimbo';
-  const comum = (extra) => ['Carimbo e notas', [
-    ['c1', PAV], ['c2', CONT], ['c3', 'Inserir Legenda, Critério de Projeto e Notas'], ...(extra || [])]];
+  // c1 a c11: os números já usados continuam com o mesmo sentido (c4 é o fck).
+  const comum = (extra, notas = 'Inserir Legenda, Critério de Projeto e Notas') => ['Carimbo e notas', [
+    ['c1', 'Conferir PAVIMENTO no carimbo'],
+    ['c8', 'Conferir TÍTULO no carimbo'],
+    ['c6', 'Conferir nome do CLIENTE no carimbo'],
+    ['c9', 'Conferir REVISÃO no carimbo'],
+    ['c10', 'Conferir DATA no carimbo'],
+    ['c5', 'Conferir ENDEREÇO no carimbo'],
+    ['c2', 'Conferir CONTEÚDO no carimbo'],
+    ['c11', 'Conferir NUMERAÇÃO no carimbo'],
+    ['c7', 'Conferir nome do DESENHISTA no carimbo'],
+    ['c3', notas], ...(extra || [])]];
   const FCK = ['c4', 'Conferir fck (Blocos, Pilares e Vigas)'];
 
   const CATEGORIAS = [
-    { id: 'fundacao-geral', nome: 'Fundação', opcional: true, grupos: [] },
+    { id: 'fundacao-geral', nome: 'Fundação', grupos: [
+      ['Planta e estacas', [
+        [1, 'Conferir limite do terreno e nome da rua'],
+        [2, 'Verificar posição dos textos e textos sobrepostos'],
+        [3, 'Conferir quantidade de estacas e tipos'],
+        [4, 'Conferir profundidade das estacas'],
+        [5, 'Conferir diâmetro das estacas'],
+        [6, 'Conferir consumo de concreto das estacas'],
+        [7, 'Conferir fck e slump do concreto das estacas'],
+        [8, 'Conferir foto da fundação e legenda'],
+        [9, 'Verificar hachuras e cores das estacas'],
+        [10, 'Conferir resumo de aço e armação das estacas']]],
+      ['Carimbo', [
+        [20, 'Conferir TÍTULO no carimbo'],
+        [21, 'Conferir nome do CLIENTE no carimbo'],
+        [22, 'Conferir REVISÃO no carimbo'],
+        [23, 'Conferir DATA no carimbo'],
+        [24, 'Conferir ENDEREÇO no carimbo'],
+        [25, 'Conferir CONTEÚDO no carimbo'],
+        [26, 'Conferir NUMERAÇÃO no carimbo'],
+        [27, 'Conferir nome do DESENHISTA no carimbo']]]] },
 
     { id: 'formas', nome: 'Formas', porPav: true, grupos: [
       ['Planta', [
@@ -24,7 +53,7 @@
         [10, 'Aplicar a sinalização de fck dos pavimentos, em escala menor'],
         [11, 'Conferir perspectiva 3D'],
         [12, 'Inserir implantação do terreno']]],
-      comum([['c5', 'Conferir ENDEREÇO no carimbo'], ['c6', 'Conferir CLIENTE no carimbo'], ['c7', 'Conferir NOME do desenhista']])] },
+      comum()] },
 
     { id: 'fundacao', nome: 'Blocos', opcional: true, grupos: [
       ['Blocos', [
@@ -122,7 +151,7 @@
         [10, 'Imagens 3D na última folha de cortes, se possível'],
         [11, 'Inserir QR Code (STL)'],
         [12, 'Emitir arquivo .STL']]],
-      ['Carimbo e notas', [['c1', PAV], ['c2', CONT], ['c3', 'Inserir Critérios de Projeto']]]] },
+      comum([], 'Inserir Critérios de Projeto')] },
 
     { id: 'emissao', nome: 'Emissão final', grupos: [
       ['Antes de emitir', [
