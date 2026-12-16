@@ -97,6 +97,13 @@ fieldset { border: var(--rule-hair) solid var(--color-rule-2); border-radius: va
 .cabeca, form, .vazio { max-width: 36rem; margin-inline: auto; }
 .vazio { justify-items: center; text-align: center; }
 
+#busca { max-width: 24rem; }
+.folha li.linha-proj { grid-template-columns: minmax(0, 1fr) 8rem 8rem 6rem 6rem; align-items: center; padding-block: var(--space-2xs); }
+.linha-proj .abrir { justify-self: start; white-space: normal; text-align: start; overflow-wrap: anywhere; border-color: transparent; background: transparent; font-weight: 600; }
+.linha-proj .abrir[aria-current] { color: var(--color-accent); }
+.linha-proj .abrir:hover { background: var(--color-paper-3); }
+.sem-achado { padding-block: var(--space-md); }
+
 @media screen {
   :root[data-theme="dark"] {
     color-scheme: dark;

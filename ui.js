@@ -56,7 +56,7 @@
   // Uma aba por categoria; dentro dela, um pavimento de cada vez.
   function renderAbas(p, sheets, r, s) {
     const nav = $('nav');
-    nav.hidden = !p || r === 'novo' || r === 'editar';
+    nav.hidden = !p || r === 'novo' || r === 'editar' || r === 'projetos';
     if (nav.hidden) return nav.replaceChildren();
     const aba = (alvo, nome, ativa, extra) => h('a', { href: '#' + alvo, 'aria-current': ativa && 'page' }, h('span', null, nome), extra);
     const abas = C.CATEGORIAS.map((c) => {
@@ -200,6 +200,41 @@
     ];
   }
 
+  let busca = '';
+  function telaProjetos() {
+    const lista = h('div');
+    const linhaProj = (p) => {
+      const { total } = C.summary(p);
+      return h('li', { class: 'linha-proj' },
+        h('button', { type: 'button', class: 'abrir', 'aria-current': p === atual() && 'true', onclick: () => { dados.atual = p.id; salvar(); pavAtual = ''; ir(''); } }, p.nome),
+        h('span', { class: 'conta' }, `${total.pct}% conferido`),
+        h('span', { class: 'conta ruim' }, total.problema ? `${total.problema} com problema` : ''),
+        h('span', { class: 'conta' }, C.when(p.mexido, Date.now())),
+        h('button', { type: 'button', class: 'acao', id: `arq-${p.id}`, 'aria-label': `${p.arquivado ? 'Desarquivar' : 'Arquivar'} ${p.nome}`, onclick: () => {
+          if (p.arquivado) delete p.arquivado; else p.arquivado = true;
+          salvar(); desenhar();
+        } }, p.arquivado ? 'Desarquivar' : 'Arquivar'));
+    };
+    // só a lista é redesenhada, para a busca não perder o cursor
+    let abertos = false;
+    const desenhar = () => {
+      const r = C.projectList(dados.projetos, busca);
+      lista.replaceChildren(...[
+        r.grupos.map((g) => h('section', null, h('h2', null, g.cliente), h('ul', null, g.projetos.map(linhaProj)))),
+        r.arquivados.length > 0 && h('details', { class: 'grupo', open: abertos || busca !== '', ontoggle: (e) => { if (busca === '') abertos = e.target.open; } },
+          h('summary', null, h('h2', null, `Arquivados (${r.arquivados.length})`)), h('ul', null, r.arquivados.map(linhaProj))),
+        !r.grupos.length && !r.arquivados.length && h('p', { class: 'sem-achado' }, 'Nenhum projeto com esse nome, cliente ou endereço.'),
+      ].flat().filter(Boolean));
+    };
+    desenhar();
+    return [
+      h('div', { class: 'barra' }, h('h1', null, 'Projetos'),
+        h('input', { type: 'search', id: 'busca', value: busca, placeholder: 'Buscar por nome, cliente ou endereço', 'aria-label': 'Buscar projeto', autocomplete: 'off',
+          oninput: (e) => { busca = e.target.value; desenhar(); } })),
+      h('div', { class: 'folha' }, lista),
+    ];
+  }
+
   function telaForm(p) {
     const campo = (nome, rotulo, extra) => h('label', { class: 'campo' }, rotulo, h('input', { name: nome, value: p ? p[nome] : '', autocomplete: 'off', ...extra }));
     const pavs = h('div', { class: 'campo' });
@@ -276,10 +311,9 @@
     if (s && s.pavId) pavAtual = s.pavId;
     const foco = document.activeElement && document.activeElement.id;
 
-    $('projeto').replaceChildren(...dados.projetos.map((x) => h('option', { value: x.id }, x.nome)));
+    $('projeto').textContent = p ? `${p.nome} ▾` : '';
     $('projeto').hidden = !p;
-    if (p) $('projeto').value = p.id;
-    $('editar').hidden = $('exportar').hidden = $('pdf').hidden = !p;
+    $('editar').hidden = $('exportar').hidden = $('pdf').hidden = !p || r === 'projetos';
     renderAbas(p, sheets, r, s);
 
     let tela;
@@ -288,6 +322,7 @@
     else if (!p) tela = [h('div', { class: 'vazio' }, h('h1', null, 'Nenhum projeto ainda'),
       h('p', null, 'Crie o projeto uma vez e escolha os pavimentos; a lista se monta sozinha. Para continuar um checklist salvo, use "Abrir arquivo".'),
       h('button', { type: 'button', class: 'primario', onclick: () => ir('novo') }, 'Criar o primeiro projeto'))];
+    else if (r === 'projetos') tela = telaProjetos();
     else if (r === 'relatorio') tela = telaRelatorio(p);
     else tela = s ? telaPrancha(p, s, sheets) : telaPendencias(p, sheets);
     // o navegador usa o título da página como nome do PDF
@@ -296,7 +331,7 @@
     if (foco && $(foco)) $(foco).focus({ preventScroll: true });
   }
 
-  $('projeto').onchange = (e) => { dados.atual = e.target.value; salvar(); pavAtual = ''; ir(''); };
+  $('projeto').onclick = () => ir('projetos');
   $('novo').onclick = () => ir('novo');
   $('editar').onclick = () => ir('editar');
   $('pdf').onclick = () => ir('relatorio');

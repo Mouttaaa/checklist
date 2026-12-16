@@ -14,7 +14,7 @@
       id: newId(), nome: txt(d.nome), cliente: txt(d.cliente), endereco: txt(d.endereco),
       desenhista: txt(d.desenhista),
       pavimentos: (d.pavimentos || []).map((nome, i) => pavimento(newId(), nome, (d.sistemas || [])[i])),
-      categorias: [...(d.categorias || [])], marcas: {},
+      categorias: [...(d.categorias || [])], marcas: {}, mexido: Date.now(),
     };
   }
 
@@ -34,6 +34,7 @@
     if (!p) return false;
     Object.assign(p, d);
     setFloors(p, nomes, ids, sistemas);
+    p.mexido = Date.now();
     return true;
   }
 
@@ -77,6 +78,7 @@
     if (!m.nota) delete m.nota;
     if (m.status || m.nota) p.marcas[key] = m;
     else delete p.marcas[key];
+    p.mexido = Date.now();
   }
   const mark = (p, key, s) => setMark(p, key, 'status', STATUS.includes(s) ? s : '');
   const note = (p, key, t) => setMark(p, key, 'nota', txt(t));
@@ -145,10 +147,37 @@
       mark(p, key, m.status);
       note(p, key, m.nota);
     }
+    p.mexido = Number(d.mexido) || 0; // ler o arquivo não conta como trabalhar nele
+    if (d.arquivado === true) p.arquivado = true;
     return p;
   }
 
-  const api = { CATEGORIAS, newProject, setFloors, editProject, loadData, sheets, items, status, mark, note, count, unmarked, summary, missing, report, pdfName, parseProject };
+  const semAcento = (s) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+
+  // Tela de Projetos: agrupados por cliente, o mexido por último primeiro, arquivados à parte.
+  function projectList(projetos, busca) {
+    const q = semAcento(busca.trim());
+    const achados = projetos.filter((p) => semAcento(`${p.nome} ${p.cliente} ${p.endereco}`).includes(q))
+      .sort((a, b) => (b.mexido || 0) - (a.mexido || 0));
+    const grupos = new Map();
+    for (const p of achados.filter((x) => !x.arquivado)) {
+      const cliente = p.cliente.trim() || 'Sem cliente';
+      if (!grupos.has(cliente)) grupos.set(cliente, []);
+      grupos.get(cliente).push(p);
+    }
+    return { grupos: [...grupos].map(([cliente, lista]) => ({ cliente, projetos: lista })), arquivados: achados.filter((p) => p.arquivado) };
+  }
+
+  function when(ts, agora) {
+    if (!ts) return '';
+    const dia = (t) => new Date(t).setHours(0, 0, 0, 0);
+    const dias = Math.round((dia(agora) - dia(ts)) / 864e5);
+    if (dias <= 0) return 'hoje';
+    if (dias === 1) return 'ontem';
+    return dias < 30 ? `há ${dias} dias` : new Date(ts).toLocaleDateString('pt-BR');
+  }
+
+  const api = { CATEGORIAS, newProject, setFloors, editProject, loadData, sheets, items, status, mark, note, count, unmarked, summary, missing, report, pdfName, parseProject, projectList, when };
   if (typeof module !== 'undefined') module.exports = api;
   else window.Core = api;
 })();
