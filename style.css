@@ -14,6 +14,14 @@ button:hover { background: var(--color-paper-3); }
 button:active { transform: translateY(1px); }
 .primario, .primario:hover, .acoes button.primario { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
 .perigo { color: var(--color-bad); }
+#versao { min-height: 28px; padding: 0 var(--space-xs); border-color: transparent; background: transparent; color: var(--color-muted); font-size: var(--text-xs); }
+#novidades { width: min(32rem, calc(100vw - 2rem)); max-height: 80vh; padding: 0; border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-card); background: var(--color-paper-2); color: var(--color-ink); }
+#novidades::backdrop { background: rgb(0 0 0 / 0.5); }
+#novidades > div { display: grid; gap: var(--space-md); padding: var(--space-lg); }
+#novidades h2 { font-size: 1.15rem; margin: 0; }
+#novidades h3 { font-size: var(--text-md); margin: 0; }
+#novidades ul { margin: var(--space-2xs) 0 0; padding-left: 1.2rem; }
+#novidades header { display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); }
 input, textarea { width: 100%; }
 input[type="checkbox"] { width: 18px; height: 18px; min-height: 0; margin: 0; accent-color: var(--color-accent); flex: none; cursor: pointer; }
 

@@ -180,6 +180,25 @@
   }
 
   const api = { CATEGORIAS, newProject, setFloors, editProject, loadData, sheets, items, status, mark, note, count, unmarked, summary, missing, report, pdfName, parseProject, projectList, when };
+  // Mostradas no botão da versão. A cada publicação entra uma no começo, em palavras de quem usa.
+  api.VERSOES = [
+    ['0.18', '16/12/2026', ['Clicar de novo em Anotar fecha a caixa, se não tiver nada escrito.']],
+    ['0.17', '16/12/2026', ['O número da versão aparece no topo; clicando, abre esta lista.']],
+    ['0.16', '16/12/2026', ['Caixa de anotação sem nada escrito fecha sozinha.']],
+    ['0.15', '16/12/2026', ['O carimbo deixou de pedir o título (menos na Fundação).', 'Conferir PAVIMENTO e NÍVEL no carimbo, com o nível informado no cadastro.', 'Corte esquemático com sinalização de fck nas Formas.']],
+    ['0.14', '16/12/2026', ['Tela de Projetos: busca, grupos por cliente e arquivados.']],
+    ['0.13', '16/12/2026', ['Alvenaria estrutural por pavimento, com a aba Elevações.']],
+    ['0.12', '16/12/2026', ['Carimbo completo nas disciplinas.', 'Tema escuro.', 'Grupos de itens recolhíveis.']],
+    ['0.11', '16/12/2026', ['Itens da Fundação: estacas e carimbo.']],
+    ['0.10', '16/12/2026', ['Botão Instalar app.']],
+    ['0.9', '16/12/2026', ['App instalável, que funciona sem internet.']],
+    ['0.8', '15/12/2026', ['Aviso de caixas sem marcar ao gerar o PDF.']],
+    ['0.7', '15/12/2026', ['Resumo do projeto na aba Pendências.']],
+    ['0.6', '15/12/2026', ['Abas na ordem de execução do projeto.']],
+    ['0.5', '14/12/2026', ['Relatório de correções em PDF.']],
+    ['0.2', '14/12/2026', ['Primeira tela do checklist, por pavimento e categoria.']],
+  ].map(([v, data, mudancas]) => ({ v, data, mudancas }));
+
   if (typeof module !== 'undefined') module.exports = api;
   else window.Core = api;
 })();

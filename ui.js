@@ -90,7 +90,11 @@
         h('span', { class: 'texto' }, item.texto, d && h('span', { class: 'dica' }, d))),
       h('div', { class: 'acoes-item', role: 'group', 'aria-label': item.texto },
         acao('problema', 'Problema'), acao('na', 'Não se aplica'),
-        h('button', { type: 'button', class: 'acao', id: `${item.key}-anotar`, onclick: () => { anotando.add(item.key); render(); document.getElementById(`${item.key}-nota`).focus(); } }, 'Anotar')),
+        h('button', { type: 'button', class: 'acao', id: `${item.key}-anotar`, onclick: () => {
+          const aberta = document.getElementById(`${item.key}-nota`);
+          if (aberta && !aberta.value.trim()) { anotando.delete(item.key); aberta.remove(); return; }
+          anotando.add(item.key); render(); document.getElementById(`${item.key}-nota`).focus();
+        } }, 'Anotar')),
       (nota || anotando.has(item.key)) && h('textarea', {
         id: `${item.key}-nota`, 'aria-label': `Anotação: ${item.texto}`, placeholder: 'Anotação',
         oninput: (e) => { C.note(p, item.key, e.target.value); salvar(); },
@@ -333,6 +337,17 @@
     if (foco && $(foco)) $(foco).focus({ preventScroll: true });
   }
 
+  $('versao').textContent = `v${C.VERSOES[0].v}`;
+  $('novidades').replaceChildren(h('div', null,
+    // Fechar fica em cima: a janela foca o primeiro botão e rolaria até ele.
+    h('header', null, h('h2', { id: 'novidades-titulo' }, 'Atualizações do app'),
+      h('button', { type: 'button', class: 'primario', onclick: () => $('novidades').close() }, 'Fechar')),
+    C.VERSOES.map((x) => h('section', null,
+      h('h3', null, `v${x.v} `, h('span', { class: 'conta' }, x.data)),
+      h('ul', null, x.mudancas.map((m) => h('li', null, m)))))));
+  $('versao').onclick = () => $('novidades').showModal();
+  // clique no fundo escurecido também fecha
+  $('novidades').onclick = (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); };
   $('projeto').onclick = () => ir('projetos');
   $('novo').onclick = () => ir('novo');
   $('editar').onclick = () => ir('editar');
