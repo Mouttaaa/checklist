@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src data: 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Conferência de pranchas de projeto estrutural antes da emissão.">
+  <title>Checklist de Projetos</title>
+  <link rel="icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#1f5fa8">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topo">
+    <strong class="marca">Checklist</strong>
+    <label class="visually-hidden" for="projeto">Projeto</label>
+    <select id="projeto"></select>
+    <div class="acoes">
+      <button type="button" id="novo" >Novo projeto</button>
+      <button type="button" id="editar">Editar</button>
+      <button type="button" id="pdf">Gerar PDF</button>
+      <button type="button" id="exportar">Salvar arquivo</button>
+      <button type="button" id="importar">Abrir arquivo</button>
+      <input type="file" id="arquivo" accept=".json" hidden>
+    </div>
+  </header>
+  <p id="aviso" role="status" hidden></p>
+  <nav id="nav" aria-label="Categorias"></nav>
+    <main id="main" tabindex="-1">
+      <noscript><p>Ative o JavaScript para usar o checklist.</p></noscript>
+    </main>
+  <script src="items.js"></script>
+  <script src="core.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>

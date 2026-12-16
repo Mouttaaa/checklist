@@ -1,0 +1,138 @@
+// Itens do checklist, iguais a ITENS-DO-CHECKLIST.md. O número é a identidade do item:
+// pode reescrever o texto à vontade, mas não reaproveite nem troque números, senão as marcas salvas se perdem.
+// '!' no fim = costuma ser esquecido (destaque).
+(function () {
+  const PAV = 'Conferir PAVIMENTO no carimbo', CONT = 'Conferir CONTEÚDO no carimbo';
+  const comum = (extra) => ['Carimbo e notas', [
+    ['c1', PAV], ['c2', CONT], ['c3', 'Inserir Legenda, Critério de Projeto e Notas'], ...(extra || [])]];
+  const FCK = ['c4', 'Conferir fck (Blocos, Pilares e Vigas)'];
+
+  const CATEGORIAS = [
+    { id: 'fundacao-geral', nome: 'Fundação', opcional: true, grupos: [] },
+
+    { id: 'formas', nome: 'Formas', porPav: true, grupos: [
+      ['Planta', [
+        [1, 'Aberturas representadas nas formas (shafts etc.) !'],
+        [2, 'Conferir contraflechas !'],
+        [3, 'Conferir Título'],
+        [4, 'Conferir cotas internas e externas'],
+        [5, 'Conferir níveis'],
+        [6, 'Conferir espessura das lajes'],
+        [7, 'Trocar o código das lajes para o padrão do escritório (LT, PTM, PTN; com B se bidirecional)'],
+        [8, 'Verificar numeração de Pilares, Vigas e Lajes'],
+        [9, 'Inserir Tabela fck (sempre + 5 MPa)'],
+        [10, 'Aplicar a sinalização de fck dos pavimentos, em escala menor'],
+        [11, 'Conferir perspectiva 3D'],
+        [12, 'Inserir implantação do terreno']]],
+      comum([['c5', 'Conferir ENDEREÇO no carimbo'], ['c6', 'Conferir CLIENTE no carimbo'], ['c7', 'Conferir NOME do desenhista']])] },
+
+    { id: 'fundacao', nome: 'Blocos', opcional: true, grupos: [
+      ['Blocos', [
+        [1, 'Conferir quantidade de blocos com o pavimento'],
+        [2, 'Alterar fck no resumo de aço para + 5 MPa do que estiver escrito']]],
+      comum([FCK])] },
+
+    { id: 'pilares', nome: 'Pilares', porPav: true, grupos: [
+      ['Detalhamento', [
+        [1, 'Conferir quantidade de pilares com o pavimento'],
+        [2, 'Conferir pavimento dos pilares'],
+        [3, 'Alterar fck no resumo de aço para + 5 MPa do que estiver escrito'],
+        [4, 'Verificar se os textos não estão sobrepostos']]],
+      comum([FCK])] },
+
+    { id: 'vigas', nome: 'Vigas', porPav: true, grupos: [
+      ['Detalhamento', [
+        [3, 'Verificar se os textos não estão sobrepostos !'],
+        [1, 'Conferir organização dos textos dos detalhamentos'],
+        [2, 'Inserir e conferir retângulos na armação dos arranques e esperas de pilar'],
+        [4, 'Conferir nome das vigas com pavimento (ex.: V1, V100, V200)'],
+        [5, 'Alterar fck no resumo de aço para + 5 MPa do que estiver escrito']]],
+      comum([FCK])] },
+
+    { id: 'escadas', nome: 'Escadas', porPav: true, grupos: [
+      ['Planta e cortes', [
+        [1, 'Numerar degraus na planta baixa e nos cortes'],
+        [2, 'Verificar linhas de corte'],
+        [3, 'Alterar a precisão das cotas das alturas dos degraus'],
+        [4, 'Conferir nome das escadas com pavimento (ex.: E1, E100, E200)'],
+        [5, 'Inserir perspectiva 3D com numeração']]],
+      ['Detalhamento', [
+        [6, 'Limpar a planta de detalhamento das armações'],
+        [7, 'Verificar presença de enchimentos e detalhar, com linha de chamada'],
+        [8, 'Verificar presença de VAR nas ferragens da escada'],
+        [9, 'Conferir organização dos textos dos detalhamentos'],
+        [10, 'Verificar se os textos não estão sobrepostos'],
+        [11, 'Verificar fck no resumo de aço (+ 5 MPa do que estiver escrito)']]],
+      comum()] },
+
+    { id: 'piscinas', nome: 'Piscinas', grupos: [
+      ['Planta baixa de armações', [
+        [1, 'Verificar textos sobrepostos'],
+        [2, 'Verificar armaduras sobrepostas'],
+        [3, 'Conferir se os cortes estão na posição correta'],
+        [4, 'Conferir textos das paredes (PAR1, PAR2 etc.)'],
+        [5, 'Conferir fck no resumo de aço']]],
+      ['Cortes da piscina', [
+        [6, 'Verificar textos sobrepostos'],
+        [7, 'Verificar armaduras sobrepostas'],
+        [8, 'Conferir textos PAR'],
+        [9, 'Conferir fck no resumo de aço']]],
+      ['Armaduras positivas e negativas', [
+        [10, 'Verificar textos sobrepostos'],
+        [11, 'Verificar armaduras sobrepostas']]],
+      comum()] },
+
+    { id: 'lajes', nome: 'Lajes', porPav: true, grupos: [
+      ['Projeto', [
+        [1, 'Confirmar se existem aberturas de shafts !'],
+        [2, 'Alterar altura de lajes no projeto de laje (bolinha da altura)'],
+        [3, 'Conferir capa, treliça e intereixo'],
+        [4, 'Conferir sentido das vigotas ou painéis'],
+        [5, 'Verificar espaçamento e presença de nervuras de travamento'],
+        [6, 'Verificar cargas pontuais e necessidade de vigotas justapostas ou treliça dupla (com painel)'],
+        [7, 'Alterar textos das vigotas justapostas em projeto'],
+        [8, 'Conferir se o nome dos panos de laje batem com a forma'],
+        [9, 'Inserir Título nas plantas de Paginação e Ferragem'],
+        [10, 'Verificar se os textos não estão sobrepostos']]],
+      ['Detalhamento', [
+        [11, 'Detalhamentos condizentes com o projeto'],
+        [12, 'Alterar textos no detalhamento de vigota e vigotas justapostas'],
+        [13, 'Conferir detalhes (escoramento, nervura, negativo de continuidade e de borda)'],
+        [14, 'Conferir diâmetro das armaduras'],
+        [15, 'Se for maciça, conferir organização dos textos do detalhamento']]],
+      ['Tabelas', [
+        [16, 'Conferir quantidade e tipo das telas (tabela e planta)'],
+        [17, 'Conferir quantidade de vigotas e enchimento (EPS)'],
+        [18, 'Conferir consumo de concreto'],
+        [19, 'Verificar necessidade de alteração de ferragem (nó de cachorro) na tabela de aço'],
+        [20, 'Inserir Tabela fck (sempre + 5 MPa, com o módulo do fck já somado)']]],
+      comum()] },
+
+    { id: 'cortes', nome: 'Cortes', grupos: [
+      ['Cortes', [
+        [1, 'Conferir quantidade de cortes'],
+        [2, 'Verificar cortes'],
+        [3, 'Verificar se cotas de níveis intermediários, patamares, vigas etc. foram movidas'],
+        [4, 'Cotas inteiriças dos níveis na lateral direita'],
+        [5, 'Sinalização de fck dos pavimentos na lateral direita'],
+        [6, 'Cotas internas'],
+        [7, 'Conferir cotas externas'],
+        [8, 'Inserir perspectivas 3D'],
+        [9, 'Conferir perspectiva 3D'],
+        [10, 'Imagens 3D na última folha de cortes, se possível'],
+        [11, 'Inserir QR Code (STL)'],
+        [12, 'Emitir arquivo .STL']]],
+      ['Carimbo e notas', [['c1', PAV], ['c2', CONT], ['c3', 'Inserir Critérios de Projeto']]]] },
+
+    { id: 'emissao', nome: 'Emissão final', grupos: [
+      ['Antes de emitir', [
+        [1, 'Conferir número das folhas (sequenciadas)'],
+        [2, 'Conferir revisão e data de emissão das folhas'],
+        [3, 'Rodar APORDEM para verificar folhas duplicadas'],
+        [4, 'Conferir CTB configurado'],
+        [5, 'Configurar nomes para emissão dos PDFs (APnomes)']]]] },
+  ];
+
+  if (typeof module !== 'undefined') module.exports = CATEGORIAS;
+  else window.CATEGORIAS = CATEGORIAS;
+})();

@@ -1,0 +1,147 @@
+// Regras do checklist, sem tela. Usado por ui.js no navegador e pelos testes no Node.
+(function () {
+  const CATEGORIAS = typeof module !== 'undefined' ? require('./items.js') : window.CATEGORIAS;
+  const STATUS = ['feito', 'problema', 'na'];
+
+  const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const txt = (v) => (typeof v === 'string' ? v : '');
+
+  function newProject(d) {
+    return {
+      id: newId(), nome: txt(d.nome), cliente: txt(d.cliente), endereco: txt(d.endereco),
+      desenhista: txt(d.desenhista),
+      pavimentos: (d.pavimentos || []).map((nome) => ({ id: newId(), nome })),
+      categorias: [...(d.categorias || [])], marcas: {},
+    };
+  }
+
+  // ids[i] é o id do pavimento que ficou na posição i, ou null se for novo.
+  function setFloors(p, nomes, ids) {
+    p.pavimentos = nomes.map((nome, i) => ({ id: ids[i] || newId(), nome }));
+    const ficam = new Set(p.pavimentos.map((v) => v.id + '.'));
+    for (const k of Object.keys(p.marcas)) {
+      const pav = k.slice(0, k.indexOf('.') + 1);
+      if (pav !== '.' && !ficam.has(pav)) delete p.marcas[k];
+    }
+  }
+
+  // Procura pelo id: a lista pode ter sido relida depois que o formulário abriu.
+  function editProject(dados, id, d, nomes, ids) {
+    const p = dados.projetos.find((x) => x.id === id);
+    if (!p) return false;
+    Object.assign(p, d);
+    setFloors(p, nomes, ids);
+    return true;
+  }
+
+  // O que está gravado no navegador. `atual` é o projeto que esta aba já estava vendo.
+  function loadData(json, atual) {
+    const d = JSON.parse(json);
+    const projetos = d.projetos.map((p) => parseProject(JSON.stringify(p)));
+    return { atual: projetos.some((p) => p.id === atual) ? atual : d.atual, projetos };
+  }
+
+  function sheet(pav, c) {
+    return {
+      id: `${pav.id}.${c.id}`, pavId: pav.id, pav: pav.nome, cat: c.id, titulo: c.nome,
+      grupos: c.grupos.map(([titulo, list]) => ({
+        titulo,
+        items: list.map(([n, t]) => ({
+          key: `${pav.id}.${c.id}.${n}`, texto: t.replace(/ !$/, ''), alerta: t.endsWith(' !'),
+        })),
+      })),
+    };
+  }
+
+  function sheets(p) {
+    const on = CATEGORIAS.filter((c) => p.categorias.includes(c.id));
+    return [
+      ...p.pavimentos.flatMap((pav) => on.filter((c) => c.porPav).map((c) => sheet(pav, c))),
+      ...on.filter((c) => !c.porPav).map((c) => sheet({ id: '', nome: '' }, c)),
+    ];
+  }
+
+  const items = (s) => s.grupos.flatMap((g) => g.items);
+  const status = (p, key) => (p.marcas[key] && p.marcas[key].status) || '';
+
+  function setMark(p, key, field, value) {
+    const m = { ...p.marcas[key], [field]: value };
+    if (!m.status) delete m.status;
+    if (!m.nota) delete m.nota;
+    if (m.status || m.nota) p.marcas[key] = m;
+    else delete p.marcas[key];
+  }
+  const mark = (p, key, s) => setMark(p, key, 'status', STATUS.includes(s) ? s : '');
+  const note = (p, key, t) => setMark(p, key, 'nota', txt(t));
+
+  function count(p, list) {
+    const n = { total: list.length, feito: 0, problema: 0, na: 0 };
+    for (const i of list) if (status(p, i.key)) n[status(p, i.key)]++;
+    n.falta = n.total - n.feito - n.na;
+    return n;
+  }
+
+  // Quanto já foi conferido, por categoria (somando os pavimentos) e no projeto todo.
+  function summary(p) {
+    const pct = (n) => (n.total ? Math.round(((n.feito + n.na) / n.total) * 100) : 0);
+    const soma = (list) => list.reduce((a, n) => { for (const k of ['total', 'feito', 'problema', 'na', 'falta']) a[k] += n[k]; return a; },
+      { total: 0, feito: 0, problema: 0, na: 0, falta: 0 });
+    const all = sheets(p);
+    const cats = CATEGORIAS.map((c) => {
+      const n = soma(all.filter((s) => s.cat === c.id).map((s) => count(p, items(s))));
+      return { cat: c.id, nome: c.nome, ...n, pct: pct(n) };
+    }).filter((c) => c.total);
+    const t = soma(cats);
+    return { cats, total: { ...t, pct: pct(t) } };
+  }
+
+  // O que impede a emissão: problemas, depois os muito esquecidos, depois o resto.
+  function missing(p) {
+    const rank = (i) => (status(p, i.key) === 'problema' ? 0 : i.alerta ? 1 : 2);
+    return sheets(p)
+      .flatMap((s) => items(s).map((i) => ({ ...i, sheet: s })))
+      .filter((i) => !['feito', 'na'].includes(status(p, i.key)))
+      .sort((a, b) => rank(a) - rank(b));
+  }
+
+  // Pranchas (por pavimento) que ainda têm caixas sem marcar.
+  function unmarked(p) {
+    return sheets(p).map((sheet) => ({ sheet, falta: items(sheet).filter((i) => !status(p, i.key)).length })).filter((x) => x.falta);
+  }
+
+  // Para quem vai corrigir: problemas e anotações ainda em aberto.
+  function report(p) {
+    return sheets(p).map((sheet) => ({
+      sheet,
+      itens: items(sheet)
+        .map((i) => ({ texto: i.texto, status: status(p, i.key), nota: (p.marcas[i.key] && p.marcas[i.key].nota) || '' }))
+        .filter((i) => i.status === 'problema' || (i.nota && !i.status)),
+    })).filter((g) => g.itens.length);
+  }
+
+  // Nome sugerido para o PDF; tira o que o Windows não aceita em nome de arquivo.
+  const pdfName = (p) => `Correções - ${p.nome.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim()}.pdf`;
+
+  // Arquivo de fora: copia só o que é conhecido e do tipo certo.
+  function parseProject(json) {
+    const d = JSON.parse(json);
+    const ok = d && typeof d.id === 'string' && d.id && typeof d.nome === 'string'
+      && Array.isArray(d.pavimentos) && Array.isArray(d.categorias)
+      && d.pavimentos.every((v) => v && typeof v.id === 'string' && typeof v.nome === 'string')
+      && d.marcas && typeof d.marcas === 'object';
+    if (!ok) throw new Error('não é um arquivo de checklist');
+    const p = newProject({ ...d, pavimentos: [], categorias: CATEGORIAS.map((c) => c.id).filter((c) => d.categorias.includes(c)) });
+    p.id = d.id;
+    p.pavimentos = d.pavimentos.map((v) => ({ id: v.id, nome: v.nome }));
+    for (const [key, m] of Object.entries(d.marcas)) {
+      if (!m || key === '__proto__') continue;
+      mark(p, key, m.status);
+      note(p, key, m.nota);
+    }
+    return p;
+  }
+
+  const api = { CATEGORIAS, newProject, setFloors, editProject, loadData, sheets, items, status, mark, note, count, unmarked, summary, missing, report, pdfName, parseProject };
+  if (typeof module !== 'undefined') module.exports = api;
+  else window.Core = api;
+})();
