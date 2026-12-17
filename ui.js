@@ -39,6 +39,34 @@
     if (bloqueado) return aviso(ILEGIVEL);
     try { localStorage.setItem(CHAVE, JSON.stringify(dados)); }
     catch (e) { aviso('Não foi possível salvar neste navegador. Use "Salvar arquivo" para não perder o que marcou.'); }
+    gravarArquivos();
+  }
+
+  // Projeto aberto por dois cliques: cada mudança também vai para o arquivo de onde veio.
+  // Só vale enquanto o app está aberto; abrindo o arquivo de novo, volta a valer.
+  const arquivos = new Map(); // id do projeto -> { handle, gravado }
+  let gravando = Promise.resolve(), espera = 0, avisoArquivo = false;
+  function gravarArquivos() {
+    if (!arquivos.size) return;
+    clearTimeout(espera);
+    espera = setTimeout(() => { gravando = gravando.then(gravar); }, 400);
+  }
+  async function gravar() {
+    for (const [id, a] of arquivos) {
+      const p = dados.projetos.find((x) => x.id === id);
+      if (!p) { arquivos.delete(id); continue; }
+      const texto = JSON.stringify(p, null, 2);
+      if (texto === a.gravado) continue;
+      try {
+        const modo = { mode: 'readwrite' };
+        if (await a.handle.queryPermission(modo) !== 'granted' && await a.handle.requestPermission(modo) !== 'granted') throw new Error('sem permissão');
+        const w = await a.handle.createWritable();
+        await w.write(texto);
+        await w.close();
+        a.gravado = texto;
+        if (avisoArquivo) { avisoArquivo = false; aviso(''); }
+      } catch (e) { aviso(`Não consegui gravar em "${a.handle.name}". Use "Salvar arquivo" para não perder o que marcou.`); avisoArquivo = true; }
+    }
   }
 
   const atual = () => dados.projetos.find((p) => p.id === dados.atual) || dados.projetos[0];
@@ -361,7 +389,7 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
-  async function abrir(file) {
+  async function abrir(file, handle) {
     try {
       const p = C.parseProject(await file.text());
       const i = dados.projetos.findIndex((x) => x.id === p.id);
@@ -369,6 +397,7 @@
       if (i >= 0) dados.projetos[i] = p;
       else dados.projetos.push(p);
       dados.atual = p.id;
+      if (handle) arquivos.set(p.id, { handle, gravado: JSON.stringify(p, null, 2) });
       aviso('');
       salvar();
       ir('');
@@ -429,6 +458,6 @@
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js');
   // Dois cliques num .checklist, com o app instalado (Edge ou Chrome).
   if (window.launchQueue) launchQueue.setConsumer(async ({ files }) => {
-    for (const f of files || []) await abrir(await f.getFile());
+    for (const f of files || []) await abrir(await f.getFile(), f);
   });
 })();
